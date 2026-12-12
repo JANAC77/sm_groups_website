@@ -1,0 +1,1765 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEACOCK — Cinematic Prompt Library</title>
+  <meta
+    name="description"
+    content="PEACOCK is a cinematic prompt library for websites that land, settle, and open in full colour."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #E2E8E1;
+      --paper: #F3F0E7;
+      --ink: #10201F;
+      --ink-2: #2E3D3A;
+      --ink-3: #4E5E58;
+      --line: rgba(16, 32, 31, 0.14);
+      --ghost: #AEB7AD;
+      --gold: #B8862A;
+      --gold-2: #E2B85A;
+      --cobalt: #1F55A8;
+      --emerald: #0E7A5F;
+      --panel: #0F1D1C;
+      --panel-2: #172A28;
+      --ease: cubic-bezier(.2, .7, .1, 1);
+
+      --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    /* ---------------- HERO ---------------- */
+    .hero {
+      position: relative;
+      height: 100svh;
+      min-height: 680px;
+      width: 100%;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 36px 26px;
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      pointer-events: none;
+      background: var(--bg);
+    }
+
+    /* Giant ghost word behind the bird via mix-blend-mode: darken */
+    .word {
+      position: absolute;
+      top: 20vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      margin: 0;
+      width: 100%;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(90px, 14.5vw, 270px);
+      line-height: .8;
+      text-transform: uppercase;
+      color: var(--ghost);
+      mix-blend-mode: darken;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      opacity: 0;
+      letter-spacing: .01em;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0, 0, 0, .6) 92%, rgba(0, 0, 0, .35) 100%);
+      mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0, 0, 0, .6) 92%, rgba(0, 0, 0, .35) 100%);
+      transition:
+        opacity 1.6s var(--ease),
+        letter-spacing 2.4s var(--ease);
+    }
+
+    .hero.is-playing .word {
+      opacity: 1;
+      letter-spacing: -.02em;
+    }
+
+    .hero.is-fanned .word {
+      opacity: 0;
+      transition:
+        opacity 1.4s var(--ease),
+        letter-spacing 2.4s var(--ease);
+    }
+
+    /* Legibility overlay over video, under UI */
+    .scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--bg) 82%, transparent) 0%,
+          color-mix(in srgb, var(--bg) 40%, transparent) 30%,
+          transparent 44%
+        ),
+        linear-gradient(
+          270deg,
+          color-mix(in srgb, var(--bg) 70%, transparent) 0%,
+          transparent 34%
+        ),
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--bg) 62%, transparent) 0%,
+          transparent 13%
+        ),
+        linear-gradient(
+          0deg,
+          color-mix(in srgb, var(--bg) 55%, transparent) 0%,
+          transparent 24%
+        );
+    }
+
+    /* Staggered UI reveal */
+    .rv {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(6px);
+      transition:
+        opacity .9s var(--ease),
+        transform .9s var(--ease),
+        filter .9s var(--ease);
+      transition-delay: calc(var(--d, 0) * 90ms);
+    }
+
+    .hero.is-revealed .rv {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* Autoplay blocked play pill */
+    .play-pill {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--paper) 74%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      box-shadow: 0 12px 30px rgba(16, 32, 31, .14);
+      transition: transform .25s var(--ease), background .25s var(--ease);
+    }
+
+    .play-pill.is-visible {
+      display: inline-flex;
+    }
+
+    .play-pill:hover {
+      transform: translate(-50%, -52%);
+      background: color-mix(in srgb, var(--paper) 90%, transparent);
+    }
+
+    /* ---------------- NAV ---------------- */
+    .nav {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      justify-self: start;
+    }
+
+    .brand-name {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--ink-2);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 4px 0;
+      transition: color .25s var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      justify-self: end;
+    }
+
+    .nav-signin {
+      color: var(--ink-2);
+      transition: color .25s var(--ease);
+    }
+
+    .nav-signin:hover {
+      color: var(--ink);
+    }
+
+    .pill-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      transition: transform .25s var(--ease), background .25s var(--ease);
+    }
+
+    .pill-dark:hover {
+      background: var(--panel-2);
+      transform: translateY(-1px);
+    }
+
+    /* ---------------- HERO MAIN ---------------- */
+    .hero-main {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .hero-copy {
+      max-width: 470px;
+      padding-top: 76px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink-2);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-rule {
+      width: 28px;
+      height: 1px;
+      background: var(--ink-3);
+      display: inline-block;
+    }
+
+    .hero-h1 {
+      margin: 0 0 18px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(44px, 5vw, 76px);
+      line-height: .95;
+      letter-spacing: -.015em;
+      color: var(--ink);
+    }
+
+    .hero-h1 em {
+      font-style: italic;
+      color: var(--cobalt);
+    }
+
+    .hero-lede {
+      margin: 0 0 28px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink-2);
+      max-width: 410px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 8px 7px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-2) 100%);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .01em;
+      box-shadow: 0 12px 28px rgba(184, 134, 42, .26);
+      transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(184, 134, 42, .34);
+    }
+
+    .btn-gold-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: transform .3s var(--ease);
+    }
+
+    .btn-gold:hover .btn-gold-circle {
+      transform: translateX(2px);
+    }
+
+    .link-underlined {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--ink-3);
+      transition: border-color .25s var(--ease), color .25s var(--ease);
+    }
+
+    .link-underlined:hover {
+      color: var(--cobalt);
+      border-color: var(--cobalt);
+    }
+
+    /* ---------------- RIGHT CLUSTER ---------------- */
+    .hero-cluster {
+      width: min(400px, 34vw);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .trust-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .avatars {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid var(--bg);
+      margin-left: -8px;
+    }
+
+    .avatar:first-child {
+      margin-left: 0;
+      background: radial-gradient(circle at 30% 30%, #4E86DB, var(--cobalt));
+    }
+
+    .avatar:nth-child(2) {
+      background: radial-gradient(circle at 30% 30%, #24A986, var(--emerald));
+    }
+
+    .avatar:nth-child(3) {
+      background: radial-gradient(circle at 30% 30%, var(--gold-2), var(--gold));
+    }
+
+    .avatar:nth-child(4) {
+      background: radial-gradient(circle at 30% 30%, var(--emerald), var(--cobalt));
+    }
+
+    .trust-label {
+      font-size: 9px;
+      letter-spacing: .16em;
+      color: var(--ink-2);
+    }
+
+    .cards-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .feat-card {
+      background: linear-gradient(165deg, var(--panel-2) 0%, var(--panel) 100%);
+      color: var(--paper);
+      border-radius: 22px;
+      padding: 13px;
+      border: 1px solid rgba(243, 240, 231, .1);
+      box-shadow: 0 24px 48px rgba(15, 29, 28, .28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feat-card--offset {
+      margin-top: 18px;
+    }
+
+    .feat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      letter-spacing: .16em;
+      color: rgba(243, 240, 231, .68);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(31, 85, 168, .65), transparent 58%),
+        radial-gradient(circle at 70% 65%, rgba(14, 122, 95, .62), transparent 64%),
+        #0A1514;
+    }
+
+    .thumb-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transition: opacity .8s var(--ease);
+    }
+
+    .thumb-canvas.is-drawn {
+      opacity: 1;
+    }
+
+    .thumb-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px 10px 9px;
+      background: linear-gradient(180deg, transparent 0%, rgba(10, 21, 20, .86) 100%);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(243, 240, 231, .9);
+    }
+
+    .feat-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .feat-stat {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1;
+      color: var(--paper);
+    }
+
+    .dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding-bottom: 4px;
+    }
+
+    .dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(243, 240, 231, .28);
+    }
+
+    .dots span:first-child {
+      background: var(--gold-2);
+    }
+
+    /* ---------------- BOTTOM STRIP ---------------- */
+    .hero-strip {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .strip-species {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      color: var(--ink-2);
+    }
+
+    .strip-species em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .strip-coords {
+      color: var(--ink-2);
+      text-align: center;
+    }
+
+    .replay-pill {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--paper) 64%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: background .25s var(--ease), transform .25s var(--ease);
+    }
+
+    .replay-pill:hover {
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      transform: translateY(-1px);
+    }
+
+    /* ---------------- BELOW THE FOLD: WHY A PEACOCK ---------------- */
+    .why-section {
+      position: relative;
+      background:
+        linear-gradient(180deg, var(--bg) 0px, var(--paper) 220px),
+        var(--paper);
+      padding: 112px 36px 96px;
+    }
+
+    .why-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .why-header {
+      display: grid;
+      grid-template-columns: 1.25fr .85fr;
+      gap: 48px;
+      align-items: end;
+      margin-bottom: 56px;
+    }
+
+    .kicker {
+      color: var(--ink-3);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .kicker-num {
+      color: var(--gold);
+    }
+
+    .why-h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(40px, 5.2vw, 78px);
+      line-height: .95;
+      letter-spacing: -.018em;
+      color: var(--ink);
+    }
+
+    .why-intro {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      max-width: 440px;
+    }
+
+    /* Scroll reveal for below-the-fold */
+    .sr {
+      opacity: 0;
+      transform: translateY(28px);
+      transition:
+        opacity .85s var(--ease),
+        transform .85s var(--ease);
+      transition-delay: calc(var(--sd, 0) * 90ms);
+    }
+
+    .sr.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .note {
+      border-radius: 22px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .note--light {
+      background: rgba(255, 255, 255, .45);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .note--dark {
+      grid-row: span 2;
+      background: linear-gradient(165deg, var(--panel-2) 0%, var(--panel) 100%);
+      border: 1px solid rgba(243, 240, 231, .1);
+      color: var(--paper);
+      box-shadow: 0 24px 52px rgba(15, 29, 28, .2);
+    }
+
+    .note--wide {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .note-kicker {
+      color: var(--ink-3);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .note--dark .note-kicker {
+      color: rgba(243, 240, 231, .58);
+    }
+
+    .note-title {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(28px, 2.5vw, 38px);
+      line-height: 1.04;
+    }
+
+    .note-body {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+
+    .note--dark .note-body {
+      color: rgba(243, 240, 231, .78);
+    }
+
+    /* NOTE 01 SVG Fan */
+    .fan-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(243, 240, 231, .1);
+    }
+
+    .fan-labels {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(243, 240, 231, .58);
+      font-size: 9px;
+    }
+
+    .fan-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .fan-ray {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      transition: stroke-dashoffset 1.2s var(--ease);
+    }
+
+    .fan-eye {
+      opacity: 0;
+      transform: scale(.5);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity .5s var(--ease), transform .6s var(--ease);
+    }
+
+    .note--dark.is-in .fan-ray {
+      stroke-dashoffset: 0;
+      transition-delay: calc(var(--i, 0) * 60ms);
+    }
+
+    .note--dark.is-in .fan-eye {
+      opacity: 1;
+      transform: scale(1);
+      transition-delay: calc(350ms + var(--i, 0) * 55ms);
+    }
+
+    /* NOTE 02 Swatch chips */
+    .swatches {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .65);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: transform .25s var(--ease), border-color .25s var(--ease);
+    }
+
+    .swatch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, .75) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform .65s var(--ease);
+    }
+
+    .swatch:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink-3);
+    }
+
+    .swatch:hover::after {
+      transform: translateX(120%);
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* NOTE 03 Lesson line */
+    .lesson-line {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--emerald);
+      font-size: 10px;
+    }
+
+    /* NOTE 04 Concentric SVG eye-spot */
+    .eyespot-orbit {
+      flex-shrink: 0;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eyespot-spin {
+      animation: slowSpin 26s linear infinite;
+      transform-origin: center;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Stats Band */
+    .stats-band {
+      background: linear-gradient(165deg, var(--panel-2) 0%, var(--panel) 100%);
+      color: var(--paper);
+      border-radius: 22px;
+      border: 1px solid rgba(243, 240, 231, .1);
+      box-shadow: 0 24px 52px rgba(15, 29, 28, .22);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 56px;
+      overflow: hidden;
+    }
+
+    .stat-cell {
+      padding: 28px 26px;
+      border-right: 1px solid rgba(243, 240, 231, .1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .stat-cell:last-child {
+      border-right: 0;
+    }
+
+    .stat-label {
+      color: rgba(243, 240, 231, .56);
+      font-size: 9px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .stat-val {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(32px, 3vw, 44px);
+      line-height: 1;
+      color: var(--paper);
+    }
+
+    .stat-sub {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: rgba(243, 240, 231, .64);
+    }
+
+    .stat-val--gold {
+      font-style: italic;
+      color: var(--gold-2);
+    }
+
+    /* Stat 1: ruler */
+    .ruler-track {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(243, 240, 231, .12);
+      overflow: hidden;
+    }
+
+    .ruler-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--gold-2) 100%);
+      transition: width 1.2s var(--ease) .2s;
+    }
+
+    .stats-band.is-in .ruler-fill {
+      width: 80%;
+    }
+
+    /* Stat 2: 6 dots */
+    .pop-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pop-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--emerald);
+      border: 1px solid rgba(243, 240, 231, .28);
+      transform: scale(0);
+      opacity: 0;
+      transition: transform .45s var(--ease), opacity .45s var(--ease);
+      transition-delay: calc(200ms + var(--p, 0) * 90ms);
+    }
+
+    .stats-band.is-in .pop-dots span {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* Stat 3: shimmering structural colour bar */
+    .shimmer-bar {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cobalt) 0%, var(--emerald) 55%, var(--gold-2) 100%);
+      overflow: hidden;
+    }
+
+    .shimmer-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .65) 50%, transparent 100%);
+      animation: barShimmer 3.2s var(--ease) infinite;
+    }
+
+    @keyframes barShimmer {
+      0% { transform: translateX(-100%); }
+      60%, 100% { transform: translateX(100%); }
+    }
+
+    /* Stat 4: self-drawing arc */
+    .arc-svg {
+      width: 100%;
+      height: 24px;
+      display: block;
+    }
+
+    .arc-path {
+      stroke-dasharray: 150;
+      stroke-dashoffset: 150;
+      transition: stroke-dashoffset 1.3s var(--ease) .25s;
+    }
+
+    .stats-band.is-in .arc-path {
+      stroke-dashoffset: 0;
+    }
+
+    /* Closing CTA */
+    .why-close {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+
+    .why-close-line {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3.2vw, 44px);
+      line-height: 1.08;
+      color: var(--ink);
+    }
+
+    /* ---------------- RESPONSIVE <= 900px ---------------- */
+    @media (max-width: 900px) {
+      .hero {
+        height: auto;
+        min-height: 100svh;
+        padding: 18px 16px 24px;
+        gap: 24px;
+      }
+
+      .hero-video {
+        height: 62svh;
+        bottom: auto;
+      }
+
+      .word {
+        font-size: 22vw;
+        top: 12vh;
+      }
+
+      .scrim {
+        background:
+          linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--bg) 55%, transparent) 0%,
+            transparent 16%,
+            transparent 42%,
+            var(--bg) 62%
+          );
+      }
+
+      .nav {
+        grid-template-columns: 1fr auto;
+      }
+
+      .nav-links,
+      .nav-signin {
+        display: none;
+      }
+
+      .hero-main {
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 46svh;
+        gap: 28px;
+      }
+
+      .hero-copy {
+        padding-top: 0;
+        max-width: 100%;
+      }
+
+      .hero-cluster {
+        width: 100%;
+      }
+
+      .trust-row {
+        justify-content: flex-start;
+      }
+
+      .feat-card--offset {
+        margin-top: 0;
+      }
+
+      .hero-strip {
+        grid-template-columns: 1fr auto;
+      }
+
+      .strip-coords {
+        display: none;
+      }
+
+      .why-section {
+        padding: 72px 16px 64px;
+      }
+
+      .why-header {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .bento {
+        grid-template-columns: 1fr;
+      }
+
+      .note--dark,
+      .note--wide {
+        grid-row: auto;
+        grid-column: auto;
+      }
+
+      .note--wide {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .stats-band {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat-cell:nth-child(2n) {
+        border-right: 0;
+      }
+
+      .stat-cell:nth-child(1),
+      .stat-cell:nth-child(2) {
+        border-bottom: 1px solid rgba(243, 240, 231, .1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .word,
+      .rv,
+      .sr,
+      .thumb-canvas,
+      .fan-ray,
+      .fan-eye,
+      .ruler-fill,
+      .pop-dots span,
+      .arc-path {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .eyespot-spin,
+      .shimmer-bar::after {
+        animation: none !important;
+      }
+
+      .rv,
+      .sr {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero" id="hero">
+    <video
+      id="heroVideo"
+      class="hero-video"
+      src="https://thinkingods.com/demos/peacock-hero/hero.mp4"
+      muted
+      autoplay
+      playsinline
+      preload="auto"
+      crossorigin="anonymous"
+    ></video>
+
+    <h2 class="word" aria-hidden="true">PEACOCK</h2>
+    <div class="scrim" aria-hidden="true"></div>
+
+    <button class="play-pill" id="playPill" type="button" aria-label="Play intro video">
+      <span>▶</span>
+      <span>Play intro</span>
+    </button>
+
+    <nav class="nav rv" style="--d: 0;" aria-label="Primary">
+      <a href="#hero" class="brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+          <line x1="13" y1="24" x2="13" y2="17" stroke="#10201F" stroke-width="1.5" stroke-linecap="round" />
+          <ellipse cx="13" cy="11" rx="8.5" ry="9.5" stroke="#B8862A" stroke-width="1.5" />
+          <ellipse cx="13" cy="11.5" rx="5.5" ry="6.2" fill="#0E7A5F" fill-opacity="0.22" stroke="#0E7A5F" stroke-width="1.4" />
+          <ellipse cx="13" cy="12" rx="2.7" ry="3.2" fill="#1F55A8" />
+        </svg>
+        <span class="brand-name">PEACOCK</span>
+      </a>
+
+      <div class="nav-links mono">
+        <a href="#why">LIBRARY</a>
+        <a href="#why">TEMPLATES</a>
+        <a href="#why">PROMPTS</a>
+        <a href="#access">PRICING</a>
+      </div>
+
+      <div class="nav-actions">
+        <a href="#access" class="mono nav-signin">SIGN IN</a>
+        <a href="#access" class="pill-dark">GET ACCESS</a>
+      </div>
+    </nav>
+
+    <div class="hero-main">
+      <div class="hero-copy">
+        <div class="eyebrow mono rv" style="--d: 1;">
+          <span class="eyebrow-rule" aria-hidden="true"></span>
+          <span>CINEMATIC PROMPT LIBRARY</span>
+        </div>
+
+        <h1 class="hero-h1 rv" style="--d: 2;">
+          Websites that open in <em>full colour</em>
+        </h1>
+
+        <p class="hero-lede rv" style="--d: 3;">
+          Production-grade hero choreography, blend-mode typography, and
+          scroll-paced field notes—packaged as copy-ready prompts for teams
+          who ship.
+        </p>
+
+        <div class="hero-cta-row rv" style="--d: 4;">
+          <a href="#access" class="btn-gold">
+            <span>Get the library</span>
+            <span class="btn-gold-circle" aria-hidden="true">→</span>
+          </a>
+          <a href="#why" class="link-underlined">Watch a build ↗</a>
+        </div>
+      </div>
+
+      <aside class="hero-cluster" aria-label="Library highlights">
+        <div class="trust-row rv" style="--d: 5;">
+          <div class="avatars" aria-hidden="true">
+            <span class="avatar"></span>
+            <span class="avatar"></span>
+            <span class="avatar"></span>
+            <span class="avatar"></span>
+          </div>
+          <span class="mono trust-label">BUILT FOR CREATORS WHO SHIP</span>
+        </div>
+
+        <div class="cards-pair">
+          <article class="feat-card rv" style="--d: 6;">
+            <div class="feat-head mono">
+              <span>PROMPTS</span>
+              <span>01</span>
+            </div>
+            <div class="thumb-wrap">
+              <canvas
+                class="thumb-canvas"
+                width="480"
+                height="480"
+                data-crop="0.50,0.42,0.18"
+                aria-label="Cropped frame of the peacock's crest and head"
+              ></canvas>
+              <div class="thumb-caption">CREST &amp; TYPE</div>
+            </div>
+            <div class="feat-foot">
+              <span class="feat-stat">Copy · Paste</span>
+              <span class="dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </div>
+          </article>
+
+          <article class="feat-card feat-card--offset rv" style="--d: 7;">
+            <div class="feat-head mono">
+              <span>MOTION</span>
+              <span>02</span>
+            </div>
+            <div class="thumb-wrap">
+              <canvas
+                class="thumb-canvas"
+                width="480"
+                height="480"
+                data-crop="0.36,0.30,0.22"
+                aria-label="Cropped frame of the peacock's eye-spot feathers"
+              ></canvas>
+              <div class="thumb-caption">TRAIN FLARE</div>
+            </div>
+            <div class="feat-foot">
+              <span class="feat-stat">60fps</span>
+              <span class="dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </div>
+          </article>
+        </div>
+      </aside>
+    </div>
+
+    <div class="hero-strip rv" style="--d: 8;">
+      <div class="strip-species">
+        <span class="mono">SPECIES 03</span>
+        <em>Pavo cristatus</em>
+      </div>
+
+      <div class="mono strip-coords">DELHI NCR · 28.61° N</div>
+
+      <button class="replay-pill" id="replayPill" type="button">
+        <span aria-hidden="true">↺</span>
+        <span>Replay</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="why-section" id="why" aria-labelledby="why-heading">
+      <div class="why-inner">
+        <header class="why-header sr" style="--sd: 0;">
+          <div>
+            <span class="mono kicker"><span class="kicker-num">02</span> FIELD NOTES — WHY A PEACOCK</span>
+            <h2 class="why-h2" id="why-heading">It lands, it settles, then opens in full colour.</h2>
+          </div>
+          <p class="why-intro">
+            A peacock doesn't show everything at once. It lands, settles on the
+            branch, and only then opens the whole display in one decisive move—which
+            is how every template in the library is built.
+          </p>
+        </header>
+
+        <div class="bento">
+          <!-- NOTE 01 -->
+          <article class="note note--dark sr" style="--sd: 1;">
+            <div>
+              <span class="mono note-kicker">NOTE 01 · ANATOMY</span>
+              <h3 class="note-title">The tail isn't actually the tail</h3>
+              <p class="note-body">
+                The train is elongated upper-tail coverts—over a hundred
+                iridescent plumes. The real tail sits underneath and props the
+                entire fan upright.
+              </p>
+            </div>
+
+            <div class="fan-stage">
+              <div class="mono fan-labels">
+                <span>REST</span>
+                <span>DISPLAY</span>
+              </div>
+              <svg class="fan-svg" viewBox="0 0 280 155" fill="none" aria-hidden="true">
+                <line x1="20" y1="142" x2="260" y2="142" stroke="rgba(243,240,231,0.16)" stroke-width="1" />
+                <!-- Rays -->
+                <path class="fan-ray" style="--i:0" d="M140 142 L34 108" stroke="rgba(184,134,42,0.55)" stroke-width="1.2" />
+                <path class="fan-ray" style="--i:1" d="M140 142 L50 74" stroke="rgba(14,122,95,0.65)" stroke-width="1.2" />
+                <path class="fan-ray" style="--i:2" d="M140 142 L78 46" stroke="rgba(31,85,168,0.75)" stroke-width="1.2" />
+                <path class="fan-ray" style="--i:3" d="M140 142 L112 28" stroke="rgba(226,184,90,0.75)" stroke-width="1.2" />
+                <path class="fan-ray" style="--i:4" d="M140 142 L140 22" stroke="rgba(14,122,95,0.8)" stroke-width="1.2" />
+                <path class="fan-ray" style="--i:5" d="M140 142 L168 28" stroke="rgba(226,184,90,0.75)" stroke-width="1.2" />
+                <path class="fan-ray" style="--i:6" d="M140 142 L202 46" stroke="rgba(31,85,168,0.75)" stroke-width="1.2" />
+                <path class="fan-ray" style="--i:7" d="M140 142 L230 74" stroke="rgba(14,122,95,0.65)" stroke-width="1.2" />
+                <path class="fan-ray" style="--i:8" d="M140 142 L246 108" stroke="rgba(184,134,42,0.55)" stroke-width="1.2" />
+                <!-- Eye-spots -->
+                <g class="fan-eye" style="--i:0">
+                  <circle cx="34" cy="108" r="7" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.2" />
+                  <circle cx="34" cy="108" r="3" fill="#1F55A8" />
+                </g>
+                <g class="fan-eye" style="--i:1">
+                  <circle cx="50" cy="74" r="7" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.2" />
+                  <circle cx="50" cy="74" r="3" fill="#1F55A8" />
+                </g>
+                <g class="fan-eye" style="--i:2">
+                  <circle cx="78" cy="46" r="7" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.2" />
+                  <circle cx="78" cy="46" r="3" fill="#1F55A8" />
+                </g>
+                <g class="fan-eye" style="--i:3">
+                  <circle cx="112" cy="28" r="7" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.2" />
+                  <circle cx="112" cy="28" r="3" fill="#1F55A8" />
+                </g>
+                <g class="fan-eye" style="--i:4">
+                  <circle cx="140" cy="22" r="8" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.3" />
+                  <circle cx="140" cy="22" r="3.4" fill="#1F55A8" />
+                </g>
+                <g class="fan-eye" style="--i:5">
+                  <circle cx="168" cy="28" r="7" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.2" />
+                  <circle cx="168" cy="28" r="3" fill="#1F55A8" />
+                </g>
+                <g class="fan-eye" style="--i:6">
+                  <circle cx="202" cy="46" r="7" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.2" />
+                  <circle cx="202" cy="46" r="3" fill="#1F55A8" />
+                </g>
+                <g class="fan-eye" style="--i:7">
+                  <circle cx="230" cy="74" r="7" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.2" />
+                  <circle cx="230" cy="74" r="3" fill="#1F55A8" />
+                </g>
+                <g class="fan-eye" style="--i:8">
+                  <circle cx="246" cy="108" r="7" fill="#0E7A5F" stroke="#E2B85A" stroke-width="1.2" />
+                  <circle cx="246" cy="108" r="3" fill="#1F55A8" />
+                </g>
+                <circle cx="140" cy="142" r="4" fill="#E2B85A" />
+              </svg>
+            </div>
+          </article>
+
+          <!-- NOTE 02 -->
+          <article class="note note--light sr" style="--sd: 2;">
+            <div>
+              <span class="mono note-kicker">NOTE 02 · COLOUR</span>
+              <h3 class="note-title">That blue isn't pigment</h3>
+              <p class="note-body">
+                Microscopic photonic crystals in the feather barbules bend light
+                into structural colour—shifting with every angle of the viewer.
+              </p>
+            </div>
+
+            <div class="swatches">
+              <span class="swatch">
+                <span class="swatch-dot" style="background: var(--cobalt);"></span>
+                <span>Cobalt</span>
+              </span>
+              <span class="swatch">
+                <span class="swatch-dot" style="background: var(--emerald);"></span>
+                <span>Emerald</span>
+              </span>
+              <span class="swatch">
+                <span class="swatch-dot" style="background: var(--gold);"></span>
+                <span>Bronze</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- NOTE 03 -->
+          <article class="note note--light sr" style="--sd: 3;">
+            <div>
+              <span class="mono note-kicker">NOTE 03 · RENEWAL</span>
+              <h3 class="note-title">A new train every year</h3>
+              <p class="note-body">
+                After the breeding season he sheds the entire train and regrows
+                a fresh one—lighter to carry, sharper on return.
+              </p>
+            </div>
+
+            <div class="mono lesson-line">→ REFRESH THE SHOW, KEEP THE BIRD</div>
+          </article>
+
+          <!-- NOTE 04 -->
+          <article class="note note--light note--wide sr" style="--sd: 4;">
+            <div>
+              <span class="mono note-kicker">NOTE 04 · HOME</span>
+              <h3 class="note-title">India's national bird</h3>
+              <p class="note-body">
+                Designated in 1963 for its unmistakable silhouette and presence
+                across the subcontinent—from monsoon forests to quiet morning
+                branches in Delhi NCR.
+              </p>
+            </div>
+
+            <div class="eyespot-orbit" aria-hidden="true">
+              <svg width="128" height="128" viewBox="0 0 128 128" fill="none">
+                <g class="eyespot-spin">
+                  <circle cx="64" cy="64" r="56" stroke="#B8862A" stroke-width="1.2" stroke-dasharray="5 6" />
+                  <circle cx="64" cy="64" r="42" stroke="#0E7A5F" stroke-width="1.5" stroke-dasharray="18 7" />
+                  <circle cx="64" cy="64" r="28" stroke="#1F55A8" stroke-width="1.6" stroke-dasharray="10 5" />
+                </g>
+                <circle cx="64" cy="64" r="14" fill="#0E7A5F" fill-opacity="0.18" stroke="#0E7A5F" stroke-width="1.4" />
+                <circle cx="64" cy="64" r="6" fill="#1F55A8" />
+              </svg>
+            </div>
+          </article>
+        </div>
+
+        <!-- Dark Stats Band -->
+        <div class="stats-band sr" style="--sd: 5;" aria-label="Peacock measurements">
+          <div class="stat-cell">
+            <div>
+              <span class="mono stat-label">TRAIN</span>
+              <p class="stat-val">~1.5 m</p>
+            </div>
+            <div class="ruler-track" aria-hidden="true">
+              <div class="ruler-fill"></div>
+            </div>
+          </div>
+
+          <div class="stat-cell">
+            <div>
+              <span class="mono stat-label">EYE-SPOTS</span>
+              <p class="stat-val">150+</p>
+            </div>
+            <div class="pop-dots" aria-hidden="true">
+              <span style="--p:0"></span>
+              <span style="--p:1"></span>
+              <span style="--p:2"></span>
+              <span style="--p:3"></span>
+              <span style="--p:4"></span>
+              <span style="--p:5"></span>
+            </div>
+          </div>
+
+          <div class="stat-cell">
+            <div>
+              <span class="mono stat-label">COLOUR</span>
+              <p class="stat-val">Zero</p>
+              <span class="stat-sub">(blue pigment)</span>
+            </div>
+            <div class="shimmer-bar" aria-hidden="true"></div>
+          </div>
+
+          <div class="stat-cell">
+            <div>
+              <span class="mono stat-label">DISPLAY</span>
+              <p class="stat-val stat-val--gold">One fan</p>
+            </div>
+            <svg class="arc-svg" viewBox="0 0 140 24" fill="none" aria-hidden="true">
+              <path class="arc-path" d="M6 20 Q70 -8 134 20" stroke="#E2B85A" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Closing CTA -->
+        <div class="why-close sr" id="access" style="--sd: 6;">
+          <p class="why-close-line">Pick a template. Paste the prompt. Open it in full colour.</p>
+          <a href="#hero" class="btn-gold">
+            <span>Get the library</span>
+            <span class="btn-gold-circle" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const REVEAL_AT = 6.0;
+      const FAN_OPEN = 7.0;
+      const HARD_TIMEOUT_MS = 12000;
+
+      const hero = document.getElementById('hero');
+      const video = document.getElementById('heroVideo');
+      const playPill = document.getElementById('playPill');
+      const replayPill = document.getElementById('replayPill');
+      const canvases = Array.from(document.querySelectorAll('.thumb-canvas'));
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let revealed = false;
+      let fanned = false;
+      let thumbsDrawn = false;
+      let bgSampled = false;
+      let fallbackTimer = null;
+
+      function sampleBackdrop() {
+        if (bgSampled || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+        try {
+          const c = document.createElement('canvas');
+          c.width = 1;
+          c.height = 1;
+          const ctx = c.getContext('2d');
+          const sx = Math.floor(video.videoWidth * 0.94);
+          const sy = Math.floor(video.videoHeight * 0.12);
+          const sw = Math.max(1, Math.floor(video.videoWidth * 0.04));
+          const sh = Math.max(1, Math.floor(video.videoHeight * 0.04));
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 1, 1);
+          const data = ctx.getImageData(0, 0, 1, 1).data;
+          const r = data[0];
+          const g = data[1];
+          const b = data[2];
+          if (r + g + b > 0) {
+            const rootStyle = document.documentElement.style;
+            rootStyle.setProperty('--bg', `rgb(${r}, ${g}, ${b})`);
+            rootStyle.setProperty(
+              '--ghost',
+              `rgb(${Math.round(r * 0.8)}, ${Math.round(g * 0.8)}, ${Math.round(b * 0.8)})`
+            );
+            bgSampled = true;
+          }
+        } catch (err) {
+          // Cross-origin or file:// pixel readback blocked; fall back to CSS :root tokens.
+        }
+      }
+
+      function drawThumbnails(force) {
+        if ((thumbsDrawn && !force) || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+
+        canvases.forEach((canvas) => {
+          const spec = (canvas.dataset.crop || '0.4,0.3,0.2').split(',').map(Number);
+          const [fx, fy, fsize] = spec;
+          const size = Math.max(1, Math.min(vw, vh) * fsize);
+          const sx = Math.max(0, Math.min(vw - size, vw * fx - size / 2));
+          const sy = Math.max(0, Math.min(vh - size, vh * fy - size / 2));
+
+          try {
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, sx, sy, size, size, 0, 0, canvas.width, canvas.height);
+            canvas.classList.add('is-drawn');
+          } catch (err) {
+            // Keep gradient placeholder if drawing fails.
+          }
+        });
+
+        thumbsDrawn = true;
+      }
+
+      function clearThumbnails() {
+        thumbsDrawn = false;
+        canvases.forEach((canvas) => {
+          canvas.classList.remove('is-drawn');
+        });
+      }
+
+      function revealHero() {
+        if (!revealed) {
+          revealed = true;
+          hero.classList.add('is-revealed');
+          if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+        }
+        drawThumbnails();
+      }
+
+      function fanOpen() {
+        if (!fanned) {
+          fanned = true;
+          hero.classList.add('is-fanned');
+        }
+      }
+
+      function startPlayback() {
+        video.muted = true;
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              playPill.classList.remove('is-visible');
+              hero.classList.add('is-playing');
+            })
+            .catch(() => {
+              playPill.classList.add('is-visible');
+            });
+        } else {
+          hero.classList.add('is-playing');
+        }
+      }
+
+      function handleReducedMotion() {
+        hero.classList.add('is-playing');
+        fanOpen();
+        const seekToEnd = () => {
+          if (Number.isFinite(video.duration) && video.duration > 0) {
+            try {
+              video.currentTime = Math.max(0, video.duration - 0.05);
+            } catch (err) {
+              // Ignore seek errors before ready.
+            }
+          }
+          sampleBackdrop();
+          revealHero();
+        };
+
+        if (video.readyState >= 1) {
+          seekToEnd();
+        } else {
+          video.addEventListener('loadedmetadata', seekToEnd, { once: true });
+        }
+        video.addEventListener('seeked', () => drawThumbnails(true), { once: true });
+      }
+
+      // Hard fallback so the hero is never left blank
+      fallbackTimer = setTimeout(revealHero, HARD_TIMEOUT_MS);
+
+      video.addEventListener('loadeddata', () => {
+        sampleBackdrop();
+      });
+
+      video.addEventListener('playing', () => {
+        playPill.classList.remove('is-visible');
+        hero.classList.add('is-playing');
+      });
+
+      video.addEventListener('timeupdate', () => {
+        if (video.currentTime >= REVEAL_AT) {
+          revealHero();
+        }
+        if (video.currentTime >= FAN_OPEN) {
+          fanOpen();
+        }
+      });
+
+      video.addEventListener('ended', () => {
+        fanOpen();
+        revealHero();
+        drawThumbnails(true);
+      });
+
+      video.addEventListener('error', () => {
+        revealHero();
+      });
+
+      playPill.addEventListener('click', () => {
+        playPill.classList.remove('is-visible');
+        startPlayback();
+      });
+
+      replayPill.addEventListener('click', () => {
+        revealed = false;
+        fanned = false;
+        hero.classList.remove('is-revealed', 'is-fanned', 'is-playing');
+        clearThumbnails();
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        fallbackTimer = setTimeout(revealHero, HARD_TIMEOUT_MS);
+        video.currentTime = 0;
+        startPlayback();
+      });
+
+      if (reducedMotion) {
+        video.pause();
+        handleReducedMotion();
+      } else {
+        if (video.readyState >= 2) {
+          sampleBackdrop();
+        }
+        startPlayback();
+      }
+
+      // Below-the-fold IntersectionObserver
+      const srItems = document.querySelectorAll('.sr');
+      if (reducedMotion || !('IntersectionObserver' in window)) {
+        srItems.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.18 }
+        );
+        srItems.forEach((el) => io.observe(el));
+      }
+    })();
+  </script>
+</body>
+</html>

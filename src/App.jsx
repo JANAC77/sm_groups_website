@@ -9,6 +9,7 @@ import ProjectsShowcase from './components/ProjectsShowcase';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import DivisionPage from './pages/DivisionPage';
+import PeacockPage from './pages/PeacockPage';
 import { CONTACT_INFO, DIVISIONS } from './data/smData';
 
 export default function App() {
@@ -38,6 +39,10 @@ export default function App() {
   };
 
   const activeDivisionPage = DIVISIONS.find((d) => d.route === currentPath);
+
+  if (currentPath === '/peacock' || currentPath === '/peacock/') {
+    return <PeacockPage />;
+  }
 
   return (
     <div id="top" className="min-h-screen bg-white text-[#0A193B] overflow-x-clip">
