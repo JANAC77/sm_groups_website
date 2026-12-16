@@ -113,7 +113,7 @@ export default function Navbar({ currentPath = '/', onNavigate, onQuoteClick }) 
                 SM <span className="text-gold-gradient">GROUP&apos;S</span>
               </div>
               <div className="hidden sm:block text-[10px] font-medium tracking-[0.14em] uppercase text-slate-500 mt-0.5">
-                EPC &amp; Turnkey Solutions
+                Design • Build • Interiors
               </div>
             </div>
           </a>

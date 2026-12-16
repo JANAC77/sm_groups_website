@@ -150,7 +150,7 @@ export default function HeroSection({ onNavigate, onQuoteClick }) {
             <div className="hero-copy">
               <div className="eyebrow mono rv" style={{ '--d': 1 }}>
                 <span className="eyebrow-rule" aria-hidden="true" />
-                <span>SM GROUP&apos;S · DESIGN · BUILD · EPC</span>
+                <span>SM GROUP&apos;S · DESIGN · BUILD · INTERIORS</span>
               </div>
 
               <h1 className="hero-h1 rv" style={{ '--d': 2 }}>
