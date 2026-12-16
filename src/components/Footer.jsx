@@ -5,10 +5,10 @@ import {
   MapPin,
   ArrowUpRight,
   ArrowUp,
-  MessageCircle,
   Check,
   Copy,
 } from 'lucide-react';
+import WhatsAppIcon from './WhatsAppIcon';
 import { CONTACT_INFO, DIVISIONS } from '../data/smData';
 import RevealOnScroll from './RevealOnScroll';
 
@@ -72,7 +72,7 @@ export default function Footer({ onNavigate }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 backdrop-blur-md px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
               >
-                <MessageCircle className="w-4 h-4 text-[#E4BE5A]" />
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
                 WhatsApp Consultation
               </a>
             </div>

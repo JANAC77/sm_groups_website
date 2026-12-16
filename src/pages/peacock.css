@@ -71,10 +71,24 @@
   height: calc(100svh - 7rem);
   min-height: 600px;
   max-height: 890px;
+  padding: 24px 32px 24px;
+}
+
+.peacock-root.peacock-embedded .hero-main,
+.peacock-root.peacock-embedded .hero-strip {
+  max-width: 1216px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.peacock-root.peacock-embedded .hero-copy {
+  padding-top: 20px;
+  max-width: 500px;
 }
 
 .peacock-root.peacock-embedded .hero-strip {
-  padding-right: 62px;
+  padding-right: 64px;
 }
 
 @media (max-width: 767px) {
@@ -86,6 +100,163 @@
 
   .peacock-root.peacock-embedded .hero-strip {
     padding-right: 54px;
+  }
+}
+
+/* ---------------- SM GROUP'S NAVY & CHAMPAGNE GOLD HERO THEME ---------------- */
+.peacock-root.sm-hero-theme {
+  --bg: #060E21;
+  --paper: #F8FAFC;
+  --ink: #FFFFFF;
+  --ink-2: rgba(226, 232, 240, 0.88);
+  --ink-3: #E4BE5A;
+  --line: rgba(228, 190, 90, 0.24);
+  --ghost: rgba(228, 190, 90, 0.26);
+  --gold: #C99A2E;
+  --gold-2: #E4BE5A;
+  --cobalt: #E4BE5A;
+  --emerald: #0E7A5F;
+  --panel: #060E21;
+  --panel-2: #0D1E42;
+  --p-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --p-serif: 'Instrument Serif', Georgia, serif;
+}
+
+.peacock-root.sm-hero-theme .word {
+  mix-blend-mode: screen;
+  color: rgba(228, 190, 90, 0.22);
+  font-family: var(--p-sans);
+  font-weight: 700;
+  font-size: clamp(72px, 11vw, 190px);
+}
+
+.peacock-root.sm-hero-theme .scrim {
+  background:
+    linear-gradient(90deg,
+      rgba(6, 14, 33, 0.72) 0%,
+      rgba(6, 14, 33, 0.34) 28%,
+      transparent 48%),
+    linear-gradient(0deg,
+      rgba(6, 14, 33, 0.25) 0%,
+      transparent 14%);
+}
+
+.peacock-root.sm-hero-theme .eyebrow {
+  color: var(--gold-2);
+}
+
+.peacock-root.sm-hero-theme .eyebrow-rule {
+  background: var(--gold-2);
+}
+
+.peacock-root.sm-hero-theme .hero-h1 {
+  font-family: var(--p-sans);
+  font-weight: 700;
+  font-size: clamp(38px, 4.4vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  text-shadow: 0 4px 24px rgba(6, 14, 33, 0.45);
+}
+
+.peacock-root.sm-hero-theme .hero-h1 em {
+  font-family: var(--p-serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.12em;
+  color: var(--gold-2);
+}
+
+.peacock-root.sm-hero-theme .hero-lede {
+  font-family: var(--p-sans);
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.peacock-root.sm-hero-theme .btn-gold {
+  background: linear-gradient(135deg, #C99A2E 0%, #E4BE5A 100%);
+  color: #0A193B;
+  box-shadow: 0 12px 30px rgba(201, 154, 46, 0.32);
+}
+
+.peacock-root.sm-hero-theme .btn-gold-circle {
+  background: #0A193B;
+  color: #E4BE5A;
+}
+
+.peacock-root.sm-hero-theme .link-underlined {
+  color: #FFFFFF;
+  border-bottom-color: rgba(228, 190, 90, 0.65);
+}
+
+.peacock-root.sm-hero-theme .link-underlined:hover {
+  color: var(--gold-2);
+  border-bottom-color: var(--gold-2);
+}
+
+.peacock-root.sm-hero-theme .avatar {
+  border-color: #0A193B;
+}
+
+.peacock-root.sm-hero-theme .avatar:first-child {
+  background: radial-gradient(circle at 30% 30%, #E4BE5A, #C99A2E);
+}
+
+.peacock-root.sm-hero-theme .avatar:nth-child(2) {
+  background: radial-gradient(circle at 30% 30%, #3B82F6, #0A193B);
+}
+
+.peacock-root.sm-hero-theme .avatar:nth-child(3) {
+  background: radial-gradient(circle at 30% 30%, #10B981, #0E7A5F);
+}
+
+.peacock-root.sm-hero-theme .avatar:nth-child(4) {
+  background: radial-gradient(circle at 30% 30%, #F8FAFC, #64748B);
+}
+
+.peacock-root.sm-hero-theme .feat-card {
+  background: linear-gradient(165deg, rgba(13, 30, 66, 0.92) 0%, rgba(6, 14, 33, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(228, 190, 90, 0.24);
+  box-shadow: 0 24px 52px rgba(3, 8, 20, 0.55);
+}
+
+.peacock-root.sm-hero-theme .feat-head {
+  color: rgba(228, 190, 90, 0.85);
+}
+
+.peacock-root.sm-hero-theme .feat-stat {
+  font-family: var(--p-sans);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.peacock-root.sm-hero-theme .strip-species em {
+  color: var(--gold-2);
+}
+
+.peacock-root.sm-hero-theme .replay-pill,
+.peacock-root.sm-hero-theme .play-pill {
+  background: rgba(10, 25, 59, 0.72);
+  border: 1px solid rgba(228, 190, 90, 0.35);
+  color: #FFFFFF;
+}
+
+.peacock-root.sm-hero-theme .replay-pill:hover,
+.peacock-root.sm-hero-theme .play-pill:hover {
+  background: rgba(13, 30, 66, 0.94);
+  border-color: var(--gold-2);
+}
+
+@media (max-width: 900px) {
+  .peacock-root.sm-hero-theme .scrim {
+    background:
+      linear-gradient(180deg,
+        rgba(6, 14, 33, 0.55) 0%,
+        transparent 18%,
+        rgba(6, 14, 33, 0.45) 42%,
+        #060E21 62%);
   }
 }
 
@@ -147,27 +318,19 @@
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(
-      90deg,
+    linear-gradient(90deg,
       color-mix(in srgb, var(--bg) 82%, transparent) 0%,
       color-mix(in srgb, var(--bg) 40%, transparent) 30%,
-      transparent 44%
-    ),
-    linear-gradient(
-      270deg,
+      transparent 44%),
+    linear-gradient(270deg,
       color-mix(in srgb, var(--bg) 70%, transparent) 0%,
-      transparent 34%
-    ),
-    linear-gradient(
-      180deg,
+      transparent 34%),
+    linear-gradient(180deg,
       color-mix(in srgb, var(--bg) 62%, transparent) 0%,
-      transparent 13%
-    ),
-    linear-gradient(
-      0deg,
+      transparent 13%),
+    linear-gradient(0deg,
       color-mix(in srgb, var(--bg) 55%, transparent) 0%,
-      transparent 24%
-    );
+      transparent 24%);
 }
 
 .peacock-root .rv {
@@ -419,18 +582,21 @@
 
 /* ---------------- RIGHT CLUSTER ---------------- */
 .peacock-root .hero-cluster {
-  width: min(400px, 34vw);
+  width: min(410px, 36vw);
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   flex-shrink: 0;
 }
 
 .peacock-root .trust-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .peacock-root .avatars {
@@ -471,12 +637,13 @@
 
 .peacock-root .cards-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
 
 .peacock-root .feat-card {
+  min-width: 0;
   background: linear-gradient(165deg, var(--panel-2) 0%, var(--panel) 100%);
   color: var(--paper);
   border-radius: 22px;
@@ -486,6 +653,12 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition: transform .3s var(--ease), border-color .3s var(--ease);
+}
+
+.peacock-root .feat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(228, 190, 90, 0.5);
 }
 
 .peacock-root .feat-card--offset {
@@ -884,8 +1057,13 @@
 }
 
 @keyframes peacockSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .peacock-root .stats-band {
@@ -1001,8 +1179,14 @@
 }
 
 @keyframes peacockBarShimmer {
-  0% { transform: translateX(-100%); }
-  60%, 100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 .peacock-root .arc-svg {
@@ -1060,13 +1244,11 @@
 
   .peacock-root .scrim {
     background:
-      linear-gradient(
-        180deg,
+      linear-gradient(180deg,
         color-mix(in srgb, var(--bg) 55%, transparent) 0%,
         transparent 16%,
         transparent 42%,
-        var(--bg) 62%
-      );
+        var(--bg) 62%);
   }
 
   .peacock-root .nav {
@@ -1085,7 +1267,8 @@
     gap: 28px;
   }
 
-  .peacock-root .hero-copy {
+  .peacock-root .hero-copy,
+  .peacock-root.peacock-embedded .hero-copy {
     padding-top: 0;
     max-width: 100%;
   }
@@ -1149,6 +1332,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .peacock-root .word,
   .peacock-root .rv,
   .peacock-root .sr,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Phone, MessageCircle } from 'lucide-react';
+import { Phone } from 'lucide-react';
+import WhatsAppIcon from './components/WhatsAppIcon';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ArchitecturalMarquee from './components/ArchitecturalMarquee';
@@ -76,9 +77,9 @@ export default function App() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-emerald-600 text-white shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#25D366] text-white shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
         >
-          <MessageCircle className="w-5 h-5" />
+          <WhatsAppIcon className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
         </a>
         <a
           href={`tel:${CONTACT_INFO.phones[0]}`}
